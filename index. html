@@ -1,23 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<title>Bike Life Madagascar</title>
+
+<style>
+:root {
+ --bg:#080d16;--panel:#111c2c;--text:#f4f7ff;
+ --muted:#9baec4;--accent:#00e5ff;
+ --purple:#a855f7;--border:#26364b;
+}
+body.light {
+ --bg:#f2f5fa;--panel:#fff;--text:#172235;
+ --muted:#63748a;--accent:#007eaa;
+ --purple:#7c3aed;--border:#dce3ed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;transition:.3s;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:10;
+ background:var(--panel);border-bottom:1px solid var(--border);
+ padding:15px 5%;display:flex;
+ justify-content:space-between;align-items:center;
+ gap:12px;
+}
+.logo{
+ color:var(--accent);font-size:20px;
+ font-weight:900;text-shadow:0 0 15px var(--accent);
+}
+nav{display:flex;gap:15px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:14px}
+.btn{
+ border:0;border-radius:10px;padding:12px 17px;
+ color:white;font-weight:bold;
+ background:linear-gradient(110deg,var(--accent),var(--purple));
+ transition:.25s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 20px #00e5ff77}
+.iconbtn{
+ background:transparent;color:var(--text);
+ border:1px solid var(--border);padding:10px;border-radius:10px;
+}
+.hero{
+ min-height:420px;padding:70px 7%;
+ display:flex;align-items:center;
+ background:linear-gradient(90deg,#030813ed,#03081355),
+ url("https://images.unsplash.com/photo-1544191696-15693072a9e3?w=1500")
+ center/cover;
+}
+.hero h1{font-size:clamp(38px,7vw,70px);max-width:750px}
+.hero h1 span{color:var(--accent);text-shadow:0 0 20px #00e5ff88}
+.hero p{margin:20px 0;color:#d9e7f6;line-height:1.7}
+.container{max-width:1200px;margin:auto;padding:45px 5%}
+.heading{font-size:27px;margin-bottom:23px}
+.heading span{color:var(--accent)}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:20px;
+}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;overflow:hidden;transition:.3s;
+}
+.card:hover{
+ transform:translateY(-6px);
+ border-color:var(--accent);
+ box-shadow:0 0 22px #00e5ff25;
+}
+.card img{width:100%;height:180px;object-fit:cover}
+.cardbody{padding:17px}
+.card h3{margin:9px 0}
+.card p{color:var(--muted);font-size:14px;line-height:1.6}
+.tag{color:var(--accent);font-size:12px;font-weight:bold}
+.card a{color:var(--accent);display:inline-block;margin-top:12px}
+.adspace{
+ background:var(--panel);border:1px dashed var(--accent);
+ border-radius:15px;text-align:center;padding:25px;margin:25px 0;
+}
+.adspace img{max-width:100%;max-height:150px;object-fit:contain}
+footer{
+ background:var(--panel);border-top:1px solid var(--border);
+ text-align:center;padding:35px;color:var(--muted);
+}
+footer a{color:var(--accent)}
+.lock{
+ position:fixed;bottom:22px;right:22px;z-index:20;
+ width:55px;height:55px;border-radius:50%;
+ background:var(--panel);color:var(--accent);
+ border:1px solid var(--accent);font-size:23px;
+ box-shadow:0 0 20px #00e5ff66;
+ animation:pulse 2s infinite;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 30px #00e5ffcc;transform:scale(1.07)}
+}
+.modal{
+ display:none;position:fixed;inset:0;z-index:50;
+ background:#000c;align-items:center;justify-content:center;padding:15px;
+}
+.modal.show{display:flex}
+.modalbox{
+ width:100%;max-width:450px;background:var(--panel);
+ border:1px solid var(--accent);border-radius:17px;
+ padding:25px;max-height:90vh;overflow:auto;
+ box-shadow:0 0 30px #00e5ff44;
+ animation:appear .3s;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.close{float:right;background:none;border:0;color:var(--text);font-size:25px}
+.field{margin:13px 0}
+.field label{display:block;margin-bottom:7px;color:var(--muted)}
+.field input,.field textarea,.field select{
+ width:100%;padding:12px;border-radius:9px;
+ border:1px solid var(--border);
+ background:var(--bg);color:var(--text);
+}
+.field textarea{min-height:85px;resize:vertical}
+#admin{
+ display:none;position:fixed;inset:0;z-index:40;
+ overflow:auto;background:var(--bg);
+}
+.adminhead{
+ background:var(--panel);padding:17px 5%;
+ border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;
+}
+.adminmain{max-width:1100px;margin:auto;padding:25px 5%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab{
+ background:var(--panel);color:var(--text);
+ border:1px solid var(--border);padding:11px 15px;border-radius:9px;
+}
+.tab.active{background:var(--accent);color:#00121a}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:20px;margin-bottom:20px;
+}
+.panel h3{margin-bottom:15px}
+.item{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:10px;padding:12px;
+ border:1px solid var(--border);border-radius:10px;margin-top:10px;
+}
+.item-actions{display:flex;gap:7px}
+.danger{background:#dc3545;color:white;border:0;padding:9px 12px;border-radius:8px}
+.edit{background:#2563eb;color:white;border:0;padding:9px 12px;border-radius:8px}
+.status{color:var(--accent);font-size:13px;margin-top:10px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:600px){
+ header{padding:12px 4%}
+ .logo{font-size:15px}
+ nav{gap:8px}
+ nav a{font-size:12px}
+ .hero{min-height:340px;padding:45px 6%}
+ .container{padding:30px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🚵 BIKE LIFE MG</div>
+ <nav>
+  <a href="#articles">Articles</a>
+  <a href="#products">Produits</a>
+  <button class="iconbtn" id="themeBtn">☀️/🌙</button>
+ </nav>
+</header>
+
+<section class="hero">
+ <div>
+  <h1>LIVE YOUR <span>BIKE LIFE</span></h1>
+  <p>STUNT • FREESTYLE • XC • ENDURO • DOWNHILL</p>
+  <a href="#articles"><button class="btn">Découvrir →</button></a>
+ </div>
+</section>
+
+<main class="container">
+
+ <h2 class="heading" id="articles">Nos <span>Articles</span></h2>
+ <div class="grid" id="articlesGrid">
+  <p>Chargement des articles...</p>
+ </div>
+
+ <div class="adspace">
+  <h3>📢 ESPACE PUBLICITAIRE</h3>
+  <div id="adsGrid">Chargement...</div>
+ </div>
+
+ <h2 class="heading">Nos <span>Partenaires</span></h2>
+ <div class="grid" id="sponsorsGrid"></div>
+
+ <h2 class="heading" id="products" style="margin-top:40px">
+  Produits <span>Recommandés</span>
+ </h2>
+ <div class="grid" id="productsGrid"></div>
+
+ <p class="muted" style="font-size:12px;margin-top:25px">
+  Certains liens peuvent être affiliés. Les liens sponsorisés sont identifiés.
+ </p>
+</main>
+
+<footer>
+ <h3>BIKE LIFE MADAGASCAR</h3>
+ <p>Ride • Learn • Progress</p>
+ <p>© 2026 Bike Life Madagascar</p>
+ <p><a href="https://www.facebook.com/profile.php?id=61593719054700">Facebook officiel</a></p>
+</footer>
+
+<button class="lock" id="openLogin" title="Admin">🔐</button>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+ <form class="modalbox" id="loginForm">
+  <button type="button" class="close" id="closeLogin">×</button>
+  <h2>🔐 Admin Login</h2>
+  <p class="muted">Connexion réservée à l'administrateur.</p>
+  <div class="field">
+   <label>Email Admin</label>
+   <input type="email" id="email" required autocomplete="username">
+  </div>
+  <div class="field">
+   <label>Mot de passe</label>
+   <input type="password" id="password" required autocomplete="current-password">
+  </div>
+  <button class="btn" style="width:100%" type="submit">Se connecter</button>
+  <p id="loginMessage" class="status"></p>
+ </form>
+</div>
+
+<!-- ADMIN -->
+<div id="admin">
+ <div class="adminhead">
+  <div>
+   <div class="logo">⚙️ BIKE LIFE ADMIN</div>
+   <small id="adminEmail" class="muted"></small>
+  </div>
+  <button class="danger" id="logoutBtn">Déconnexion</button>
+ </div>
+
+ <div class="adminmain">
+  <h2>Tableau de bord</h2>
+  <p class="muted">Gestion du contenu du site.</p>
+  <p id="adminStatus" class="status">Connexion Firebase...</p>
+
+  <div class="tabs">
+   <button class="tab active" data-tab="articles">📰 Articles</button>
+   <button class="tab" data-tab="ads">📢 Publicité</button>
+   <button class="tab" data-tab="sponsors">🤝 Sponsors</button>
+   <button class="tab" data-tab="products">🚲 Produits</button>
+  </div>
+
+  <section class="panel">
+   <h3 id="formTitle">Ajouter un article</h3>
+   <form id="contentForm">
+    <div class="field">
+     <label>Titre / Nom</label>
+     <input id="itemTitle" maxlength="100" required>
+    </div>
+    <div class="field" id="categoryField">
+     <label>Catégorie</label>
+     <select id="itemCategory">
+      <option>Stunt</option>
+      <option>Freestyle</option>
+      <option>XC</option>
+      <option>Enduro</option>
+      <option>Downhill</option>
+      <option>Conseils</option>
+      <option>Actualités</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Description</label>
+     <textarea id="itemDescription" maxlength="1500"></textarea>
+    </div>
+    <div class="field">
+     <label>Image URL</label>
+     <input id="itemImage" type="url" placeholder="https://...">
+    </div>
+    <div class="field" id="priceField" hidden>
+     <label>Prix indicatif</label>
+     <input id="itemPrice" placeholder="Ex: 150 000 Ar">
+    </div>
+    <div class="field" id="linkField">
+     <label>Lien / Lien affilié / Site Web</label>
+     <input id="itemLink" type="url" placeholder="https://...">
+    </div>
+    <button class="btn" type="submit" id="saveBtn">+ Ajouter</button>
+    <button class="iconbtn hidden" type="button" id="cancelEdit">Annuler</button>
+    <p id="formMessage" class="status"></p>
+   </form>
+  </section>
+
+  <section class="panel">
+   <h3>Contenus enregistrés</h3>
+   <div id="adminList"></div>
+  </section>
+ </div>
+</div>
+
 <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBdBT7jDmfaA2n4yLkzFvC7KZ1l8WFRUy0",
-    authDomain: "beka-life-ct.firebaseapp.com",
-    projectId: "beka-life-ct",
-    storageBucket: "beka-life-ct.firebasestorage.app",
-    messagingSenderId: "293053539009",
-    appId: "1:293053539009:web:3050aec5f0d5400c2cea40",
-    measurementId: "G-MF1TNRW7CS"
-  };
+// ==========================================
+// 1. FIREBASE SDK
+// ==========================================
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+import { initializeApp }
+ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ doc,
+ updateDoc,
+ deleteDoc,
+ onSnapshot,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// ==========================================
+// 2. CONFIGURATION
+// ==========================================
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBdBT7jDmfaA2n4yLkzFvC7KZ1l8WFRUy0",
+ authDomain: "beka-life-ct.firebaseapp.com",
+ projectId: "beka-life-ct",
+ storageBucket: "beka-life-ct.firebasestorage.app",
+ messagingSenderId: "293053539009",
+ appId: "1:293053539009:web:3050aec5f0d5400c2cea40",
+ measurementId: "G-MF1TNRW7CS"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ==========================================
+// 3. VARIABLES
+// ==========================================
+
+const collections = ["articles","ads","sponsors","products"];
+
+let currentTab = "articles";
+let editingId = null;
+let unsubscribe = {};
+let cache = {
+ articles:[], ads:[], sponsors:[], products:[]
+};
+
+// ==========================================
+// 4. HELPERS
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value="") {
+ return String(value).replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function validURL(value) {
+ if(!value) return "";
+ try {
+  const u = new URL(value);
+  return ["https:","http:"].includes(u.protocol) ? u.href : "";
+ } catch { return ""; }
+}
+
+function safeImage(value) {
+ return validURL(value) ||
+ "https://images.unsplash.com/photo-1511994298241-608e28f14fde?w=700";
+}
+
+function message(id,text) {
+ $(id).textContent = text;
+}
+
+// ==========================================
+// 5. THEME
+// ==========================================
+
+$("themeBtn").addEventListener("click",()=>{
+ document.body.classList.toggle("light");
+ localStorage.setItem(
+  "bikeTheme",
+  document.body.classList.contains("light") ? "light":"dark"
+ );
+});
+
+if(localStorage.getItem("bikeTheme")==="light"){
+ document.body.classList.add("light");
+}
+
+// ==========================================
+// 6. LOGIN MODAL
+// ==========================================
+
+$("openLogin").addEventListener("click",()=>{
+ $("loginModal").classList.add("show");
+});
+
+$("closeLogin").addEventListener("click",()=>{
+ $("loginModal").classList.remove("show");
+});
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ message("loginMessage","Connexion en cours...");
+
+ try {
+  await signInWithEmailAndPassword(
+   auth,
+   $("email").value.trim(),
+   $("password").value
+  );
+  $("loginModal").classList.remove("show");
+  $("loginForm").reset();
+  message("loginMessage","");
+ } catch(error) {
+  console.error(error);
+  message("loginMessage","Connexion impossible. Vérifiez vos identifiants.");
+ }
+});
+
+// ==========================================
+// 7. AUTHENTICATION
+// ==========================================
+
+onAuthStateChanged(auth,user=>{
+ const isLogged = !!user;
+
+ $("admin").style.display = isLogged ? "block":"none";
+ $("adminEmail").textContent = isLogged ? user.email:"";
+
+ if(isLogged){
+  $("adminStatus").textContent="Administrateur connecté ✓";
+  listenAll();
+ } else {
+  $("adminStatus").textContent="Déconnecté";
+  stopListeners();
+ }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+});
+
+// ==========================================
+// 8. FIRESTORE LISTENERS
+// ==========================================
+
+function listenAll(){
+ collections.forEach(name=>{
+  if(unsubscribe[name]) return;
+
+  unsubscribe[name] = onSnapshot(
+   collection(db,name),
+   snapshot=>{
+    cache[name] = snapshot.docs.map(d=>({
+     id:d.id,...d.data()
+    }));
+    renderPublic(name);
+    if(name===currentTab) renderAdminList();
+   },
+   error=>{
+    console.error(name,error);
+    $("adminStatus").textContent =
+     "Erreur de lecture : "+name;
+   }
+  );
+ });
+}
+
+function stopListeners(){
+ Object.values(unsubscribe).forEach(fn=>fn());
+ unsubscribe={};
+}
+
+// ==========================================
+// 9. PUBLIC DISPLAY
+// ==========================================
+
+function card(item,type){
+ const title = item.title || item.name || "Sans titre";
+ const description = item.description || "";
+ const image = safeImage(item.image);
+ const link = validURL(item.link);
+
+ let label = type==="ads" ? "PUBLICITÉ"
+   : type==="sponsors" ? "PARTENAIRE"
+   : type==="products" ? "PRODUIT"
+   : item.category || "ARTICLE";
+
+ let extra = "";
+ if(type==="products" && item.price){
+  extra = `<p><strong>${escapeHTML(item.price)}</strong></p>`;
+ }
+
+ let button = link
+  ? `<a href="${escapeHTML(link)}" target="_blank"
+       rel="noopener noreferrer sponsored">
+       ${type==="products" ? "Voir le produit →":"En savoir plus →"}
+     </a>`
+  : "";
+
+ return `
+ <article class="card">
+  <img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" loading="lazy">
+  <div class="cardbody">
+   <span class="tag">${escapeHTML(label)}</span>
+   <h3>${escapeHTML(title)}</h3>
+   <p>${escapeHTML(description)}</p>
+   ${extra}${button}
+  </div>
+ </article>`;
+}
+
+function renderPublic(name){
+ const target = {
+  articles:"articlesGrid",
+  ads:"adsGrid",
+  sponsors:"sponsorsGrid",
+  products:"productsGrid"
+ }[name];
+
+ const items = cache[name];
+ $(target).innerHTML = items.length
+  ? items.map(item=>card(item,name)).join("")
+  : `<p class="muted">Aucun contenu disponible.</p>`;
+}
+
+// ==========================================
+// 10. ADMIN TABS
+// ==========================================
+
+function selectTab(name){
+ currentTab=name;
+ editingId=null;
+
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===name);
+ });
+
+ const isArticle = name==="articles";
+ const isProduct = name==="products";
+
+ $("categoryField").hidden=!isArticle;
+ $("priceField").hidden=!isProduct;
+
+ $("formTitle").textContent =
+  "Ajouter "+({
+   articles:"un article",
+   ads:"une publicité",
+   sponsors:"un sponsor",
+   products:"un produit"
+  }[name]);
+
+ $("saveBtn").textContent="+ Ajouter";
+ $("cancelEdit").classList.add("hidden");
+ $("contentForm").reset();
+ message("formMessage","");
+ renderAdminList();
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  selectTab(button.dataset.tab);
+ });
+});
+
+// ==========================================
+// 11. ADD / UPDATE FIRESTORE
+// ==========================================
+
+$("contentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!auth.currentUser){
+  message("formMessage","Accès refusé.");
+  return;
+ }
+
+ const title=$("itemTitle").value.trim();
+ const image=$("itemImage").value.trim();
+ const link=$("itemLink").value.trim();
+
+ if(!title){
+  message("formMessage","Le titre est obligatoire.");
+  return;
+ }
+
+ if(image && !validURL(image)){
+  message("formMessage","URL image invalide.");
+  return;
+ }
+
+ if(link && !validURL(link)){
+  message("formMessage","URL du lien invalide.");
+  return;
+ }
+
+ const item={
+  title:title,
+  description:$("itemDescription").value.trim(),
+  image:image,
+  link:link,
+  updatedAt:serverTimestamp()
+ };
+
+ if(currentTab==="articles"){
+  item.category=$("itemCategory").value;
+ }
+
+ if(currentTab==="products"){
+  item.price=$("itemPrice").value.trim();
+ }
+
+ try{
+  $("saveBtn").disabled=true;
+
+  if(editingId){
+   await updateDoc(
+    doc(db,currentTab,editingId),item
+   );
+   message("formMessage","Modification enregistrée ✓");
+  } else {
+   item.createdAt=serverTimestamp();
+   await addDoc(collection(db,currentTab),item);
+   message("formMessage","Ajout effectué ✓");
+  }
+
+  editingId=null;
+  $("contentForm").reset();
+  $("saveBtn").textContent="+ Ajouter";
+  $("cancelEdit").classList.add("hidden");
+
+ }catch(error){
+  console.error(error);
+  message("formMessage","Erreur : vérifiez Firebase et les règles.");
+ }finally{
+  $("saveBtn").disabled=false;
+ }
+});
+
+// ==========================================
+// 12. ADMIN LIST
+// ==========================================
+
+function renderAdminList(){
+ const items=cache[currentTab];
+
+ $("adminList").innerHTML=items.length
+ ? items.map(item=>`
+  <div class="item">
+   <div>
+    <strong>${escapeHTML(item.title || item.name || "")}</strong>
+    <br><small class="muted">${escapeHTML(item.category || currentTab)}</small>
+   </div>
+   <div class="item-actions">
+    <button class="edit" data-action="edit"
+     data-id="${escapeHTML(item.id)}">Modifier</button>
+    <button class="danger" data-action="delete"
+     data-id="${escapeHTML(item.id)}">Supprimer</button>
+   </div>
+  </div>
+ `).join("")
+ : `<p class="muted">Aucun contenu enregistré.</p>`;
+}
+
+$("adminList").addEventListener("click",async e=>{
+ const button=e.target.closest("button[data-action]");
+ if(!button) return;
+
+ const id=button.dataset.id;
+ const item=cache[currentTab].find(x=>x.id===id);
+ if(!item) return;
+
+ if(button.dataset.action==="delete"){
+  if(!confirm("Supprimer définitivement cet élément ?")) return;
+
+  try{
+   await deleteDoc(doc(db,currentTab,id));
+  }catch(error){
+   console.error(error);
+   alert("Suppression impossible.");
+  }
+ }
+
+ if(button.dataset.action==="edit"){
+  editingId=id;
+  $("itemTitle").value=item.title || "";
+  $("itemDescription").value=item.description || "";
+  $("itemImage").value=item.image || "";
+  $("itemLink").value=item.link || "";
+
+  if(currentTab==="articles"){
+   $("itemCategory").value=item.category || "Stunt";
+  }
+
+  if(currentTab==="products"){
+   $("itemPrice").value=item.price || "";
+  }
+
+  $("formTitle").textContent="Modifier le contenu";
+  $("saveBtn").textContent="Enregistrer les modifications";
+  $("cancelEdit").classList.remove("hidden");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+});
+
+$("cancelEdit").addEventListener("click",()=>{
+ editingId=null;
+ $("contentForm").reset();
+ $("saveBtn").textContent="+ Ajouter";
+ $("cancelEdit").classList.add("hidden");
+ $("formTitle").textContent="Ajouter un contenu";
+});
+
+// ==========================================
+// 13. START
+// ==========================================
+
+selectTab("articles");
+
+renderPublic("articles");
+renderPublic("ads");
+renderPublic("sponsors");
+renderPublic("products");
+
 </script>
+</body>
+</html>
